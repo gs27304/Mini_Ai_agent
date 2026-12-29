@@ -22,15 +22,18 @@ load_dotenv()
 tavily=TavilyClient(api_key=os.getenv("TAVILY_API_KEY"))
 
 def web_search(query:str)->str:
-    """
-    Search the internet for information.
-    """
-    results = tavily.search(
-        query=query,
-        max_results=5
-    )
-# retrieves up to five search results
-    return str(results)
+    # docstring
+    """Search the internet for information."""
+    results = tavily.search(query=query,max_results=5)
+# so now results is a list of dictionaries, each containing information about a search result.
+
+    output=""
+    for result in results:
+        output+=f"Title:{result['title']}\n"
+        output+=f"URL:{result['url']}\n"
+        output+=f"Content:{result['content']}\n"
+
+    return output
 
 
 client = genai.Client(
@@ -39,8 +42,8 @@ client = genai.Client(
 
 
 
-# Gemini read the function name, description, and parameters. It decides whether to call the function.
-
+# gemini model read the function name, description, and parameters and decide whether to call the function.
+ 
 chat = client.chats.create(
         model="gemini-3.5-flash-lite",
         
@@ -58,7 +61,7 @@ app= FastAPI()
 app.add_middleware(
 
     CORSMiddleware,
-
+# localhost and 127.0.0.1 refer to the same computer, but browsers treat them as different origins.
     allow_origins=["http://localhost:5173",
                   "http://127.0.0.1:5173"],
 
@@ -86,11 +89,13 @@ app.add_middleware(
 
 
 @app.get("/")
-def root():
+def home():
     return {"message": "Hello, World!"}
 
 class ChatRequest(BaseModel):
     message: str
+
+    # means the incoming data must contain a message field with a string value.
 
 @app.post("/chat")
 def chat_with_agent(request: ChatRequest):

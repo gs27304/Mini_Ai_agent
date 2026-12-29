@@ -28,6 +28,7 @@ try {
         body: JSON.stringify({
           message: message
         })
+        //converting the javascript object into a json string
       });
 const data = await response.json();
 setAnswer(data.response);
@@ -36,6 +37,8 @@ setAnswer(data.response);
     }
 setLoading(false);
   }
+
+  // this function basically sends your message to the fastapi backend. first, it checks if the message is empty, then shows a loading state and clears the previous answer. after that, it sends a post request to the /chat endpoint, waits for the response, and displays the ai agent's answer. if something goes wrong, it shows an error message, and finally stops the loading state.
 
 
 
@@ -61,8 +64,9 @@ setLoading(false);
         <div className="answer">
           <h3>AI Agent</h3>
           <p>{answer}</p>
-        </div>
+        </div> 
       )}
+      {/* when i will click the button, sendMessage runs.  while the AI is thinking, the button shows thinking and stays disabled. once the ai gives an answer, {answer && (...)} makes the answer section appear on the screen */}
     </div>
   );
 }
